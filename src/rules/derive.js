@@ -75,10 +75,45 @@ export function getPassivePerception(character) {
   return 10 + (skills.perception?.total || 0)
 }
 
+// Break an AC calculator config into its parts so the UI can show the math.
+// Shape of `cfg` (character.acConfig):
+//   { mode:'armor'|'unarmored', base, dexApplies, dexMax, ability, shield, misc }
+// AC = base + Dex (capped by dexMax, or none if !dexApplies) + the second
+// ability mod (unarmored defense) + shield + misc.
+export function acBreakdown(character, cfg = character?.acConfig) {
+  const c = cfg || {}
+  const dexMod = abilityModifier(character?.abilities?.dex)
+  const base = c.base === '' || c.base == null ? 10 : Number(c.base) || 0
+  const dexApplies = c.dexApplies !== false
+  const dexMax = c.dexMax == null || c.dexMax === '' ? null : Number(c.dexMax)
+  let dex = 0
+  if (dexApplies) dex = dexMax == null ? dexMod : Math.min(dexMod, dexMax)
+  const secondAbility = c.ability || null
+  const second = secondAbility ? abilityModifier(character?.abilities?.[secondAbility]) : 0
+  const shield = Number(c.shield) || 0
+  const misc = Number(c.misc) || 0
+  return {
+    base,
+    dex,
+    dexMod,
+    dexApplies,
+    dexMax,
+    second,
+    secondAbility,
+    shield,
+    misc,
+    total: base + dex + second + shield + misc,
+  }
+}
+
 export function getAC(character) {
+  const cfg = character?.acConfig
+  if (cfg && (cfg.mode === 'armor' || cfg.mode === 'unarmored')) {
+    return acBreakdown(character, cfg).total
+  }
   const o = override(character, 'ac')
   if (o !== null) return Number(o)
-  return Number(character.ac) || 10
+  return Number(character?.ac) || 10
 }
 
 export function getMaxHp(character) {
