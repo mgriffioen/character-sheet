@@ -131,3 +131,33 @@ export function fullCasterSlots(level) {
   const lvl = Math.max(1, Math.min(20, Number(level) || 1))
   return FULL_CASTER_SLOTS[lvl] || []
 }
+
+// Standard SRD armor, for the AC calculator. `base` is the armor's listed AC.
+// Dex handling: light armor adds the full Dex mod (`dexMax: null`), medium
+// caps it at +2 (`dexMax: 2`), and heavy adds no Dex at all (`dexApplies:
+// false`). Selecting one of these fills the calculator; everything stays
+// hand-editable afterwards.
+export const ARMOR_PRESETS = [
+  { name: 'No armor', group: 'none', base: 10, dexApplies: true, dexMax: null },
+  { name: 'Padded', group: 'light', base: 11, dexApplies: true, dexMax: null },
+  { name: 'Leather', group: 'light', base: 11, dexApplies: true, dexMax: null },
+  { name: 'Studded leather', group: 'light', base: 12, dexApplies: true, dexMax: null },
+  { name: 'Hide', group: 'medium', base: 12, dexApplies: true, dexMax: 2 },
+  { name: 'Chain shirt', group: 'medium', base: 13, dexApplies: true, dexMax: 2 },
+  { name: 'Scale mail', group: 'medium', base: 14, dexApplies: true, dexMax: 2 },
+  { name: 'Breastplate', group: 'medium', base: 14, dexApplies: true, dexMax: 2 },
+  { name: 'Half plate', group: 'medium', base: 15, dexApplies: true, dexMax: 2 },
+  { name: 'Ring mail', group: 'heavy', base: 14, dexApplies: false, dexMax: 0 },
+  { name: 'Chain mail', group: 'heavy', base: 16, dexApplies: false, dexMax: 0 },
+  { name: 'Splint', group: 'heavy', base: 17, dexApplies: false, dexMax: 0 },
+  { name: 'Plate', group: 'heavy', base: 18, dexApplies: false, dexMax: 0 },
+]
+
+// Unarmored Defense presets: class features that compute AC without armor,
+// as `base + Dex + (second ability)`. Draconic Resilience is a flat 13 + Dex.
+export const UNARMORED_PRESETS = [
+  { name: 'Barbarian', base: 10, ability: 'con' }, // 10 + Dex + Con
+  { name: 'Monk', base: 10, ability: 'wis' }, //      10 + Dex + Wis
+  { name: 'Draconic', base: 13, ability: null }, //   13 + Dex
+  { name: 'Custom', base: 10, ability: null },
+]

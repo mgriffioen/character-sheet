@@ -41,6 +41,27 @@ export const useStore = create(
           return { character: { ...state.character, overrides } }
         }),
 
+      // Store the AC calculator config (armor / unarmored). The computed value
+      // becomes authoritative, so any pinned flat `ac` override is cleared.
+      setAcConfig: (acConfig) =>
+        set((state) => {
+          if (!state.character) return state
+          const overrides = { ...state.character.overrides }
+          delete overrides.ac
+          return { character: { ...state.character, acConfig: acConfig || undefined, overrides } }
+        }),
+
+      // Pin AC to a fixed number, clearing the calculator config. Empty clears
+      // the pin too, falling back to the imported/derived value.
+      setFlatAC: (value) =>
+        set((state) => {
+          if (!state.character) return state
+          const overrides = { ...state.character.overrides }
+          if (value === '' || value === null || value === undefined) delete overrides.ac
+          else overrides.ac = Number(value) || 0
+          return { character: { ...state.character, acConfig: undefined, overrides } }
+        }),
+
       // ---- HP helpers ----
       adjustHp: (delta) =>
         set((state) => {
